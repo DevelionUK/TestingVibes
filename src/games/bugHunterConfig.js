@@ -1,13 +1,13 @@
 export const BUG_HUNTER_CONFIG = {
   durationSeconds: 60,
   initialSpecialObjects: 8,
-  specialObjectIntervalSeconds: 10,
+  specialObjectIntervalSeconds: 8,
   counts: {
     defects: 10,
     insights: 8,
     serverErrors: 2,
     customerCases: 2,
-    brokenPipelines: 2,
+    brokenPipelines: 3,
     interruptPriorities: 2,
     tools: 3,
     people: 2,

@@ -75,7 +75,7 @@ export default class MainMenuScene extends Phaser.Scene {
         color: PALETTE.cream,
         letterSpacing: 3,
       }),
-      issue: add("FIELD GUIDE  /  VOL. 001", {
+      issue: add("RICHARD ADAMS", {
         fontFamily: "Courier New, monospace",
         fontSize: "10px",
         color: PALETTE.muted,
