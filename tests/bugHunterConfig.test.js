@@ -3,8 +3,11 @@ import test from "node:test";
 import {
   BUG_HUNTER_CONFIG,
   formatBugHunterMessage,
+  getDefectRevealCount,
+  getDueDefectRevealCount,
   rollBadToolEffect,
   rollRegression,
+  rollToolReveal,
   rollToolOutcome,
   takeNextSpecialObject,
 } from "../src/games/bugHunterConfig.js";
@@ -12,6 +15,8 @@ import {
 test("tool outcomes use an even good/bad split and bad rolls choose a penalty", () => {
   assert.equal(rollToolOutcome(() => 0.49), "good");
   assert.equal(rollToolOutcome(() => 0.5), "bad");
+  assert.equal(rollToolReveal(() => 0.199), true);
+  assert.equal(rollToolReveal(() => 0.2), false);
   assert.equal(rollBadToolEffect(() => 0.49), "freeze");
   assert.equal(rollBadToolEffect(() => 0.5), "time");
 });
@@ -25,10 +30,20 @@ test("regressions occur on a 10% roll and report both the score and added bugs",
   );
 });
 
+test("hidden defects reveal on each configured interval and never exceed the hidden count", () => {
+  const interval = BUG_HUNTER_CONFIG.defectRevealIntervalSeconds * 1000;
+
+  assert.equal(getDueDefectRevealCount(interval - 1, interval, 6), 0);
+  assert.equal(getDueDefectRevealCount(interval, interval, 6), 1);
+  assert.equal(getDueDefectRevealCount(interval * 3, interval, 6), 3);
+  assert.equal(getDueDefectRevealCount(interval * 6, interval, 2), 2);
+  assert.equal(getDefectRevealCount(2, 3), 2);
+});
+
 test("object popup messages interpolate their configured values", () => {
   assert.equal(
-    formatBugHunterMessage("person", { count: 2 }),
-    "TEAMMATE BOOST! CATCH RANGE UP; 2 MORE BUGS APPEARED.",
+    formatBugHunterMessage("person", { added: 1, revealed: 3 }),
+    "TEAMMATE ADDED 1 BUG; REVEALED 3 HIDDEN BUGS.",
   );
   assert.throws(() => formatBugHunterMessage("missing"), /Unknown Bug Hunter message/);
 });

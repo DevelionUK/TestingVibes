@@ -2,8 +2,11 @@ import Phaser from "phaser";
 import {
   BUG_HUNTER_CONFIG,
   formatBugHunterMessage,
+  getDefectRevealCount,
+  getDueDefectRevealCount,
   rollBadToolEffect,
   rollRegression,
+  rollToolReveal,
   rollToolOutcome,
   takeNextSpecialObject,
 } from "../games/bugHunterConfig.js";
@@ -28,8 +31,12 @@ export default class BugHunterScene extends Phaser.Scene {
     this.score = 0;
     this.defectsCollected = 0;
     this.totalDefects = BUG_HUNTER_CONFIG.counts.defects;
+    this.hiddenDefectsRemaining = Math.max(
+      0,
+      this.totalDefects - BUG_HUNTER_CONFIG.initialVisibleDefects,
+    );
+    this.nextDefectRevealAt = BUG_HUNTER_CONFIG.defectRevealIntervalSeconds * 1000;
     this.freezeRemaining = 0;
-    this.catchBoostEnds = 0;
     this.gameOver = false;
     this.moveTarget = null;
     this.nextSpecialSpawnAt = BUG_HUNTER_CONFIG.specialObjectIntervalSeconds * 1000;
@@ -162,12 +169,6 @@ export default class BugHunterScene extends Phaser.Scene {
       color: COLORS.cream,
       letterSpacing: 0.8,
     }).setOrigin(1, 0).setDepth(10);
-    this.boostHud = this.add.text(0, 0, "", {
-      fontFamily: "Courier New, monospace",
-      fontSize: "9px",
-      color: COLORS.acidText,
-      letterSpacing: 0.6,
-    }).setOrigin(0.5, 0).setDepth(10);
     this.controlsHud = this.add.text(0, 0, "", {
       fontFamily: "Courier New, monospace",
       fontSize: "8px",
@@ -244,7 +245,6 @@ export default class BugHunterScene extends Phaser.Scene {
     this.defectHud.setPosition(margin, 52).setFontSize(width < 430 ? 8 : 10);
     this.scoreHud.setPosition(width / 2, 52).setFontSize(width < 430 ? 8 : 10);
     this.timerHud.setPosition(width - margin, 52).setFontSize(width < 430 ? 8 : 10);
-    this.boostHud.setPosition(width / 2, 69).setFontSize(width < 430 ? 7 : 9);
     this.controlsHud
       .setPosition(width / 2, height - 15)
       .setFontSize(width < 430 ? 6 : 8)
@@ -349,10 +349,35 @@ export default class BugHunterScene extends Phaser.Scene {
   }
 
   spawnInitialObjects() {
-    for (let index = 0; index < BUG_HUNTER_CONFIG.counts.defects; index += 1) this.spawnDefect();
+    const visibleAtStart = Math.min(
+      this.totalDefects,
+      BUG_HUNTER_CONFIG.initialVisibleDefects,
+    );
+    for (let index = 0; index < visibleAtStart; index += 1) this.spawnDefect();
     for (let index = 0; index < BUG_HUNTER_CONFIG.initialSpecialObjects; index += 1) {
       if (!this.spawnNextSpecialObject()) break;
     }
+  }
+
+  revealHiddenDefects(count) {
+    const revealed = getDefectRevealCount(this.hiddenDefectsRemaining, count);
+    for (let index = 0; index < revealed; index += 1) this.spawnDefect();
+    this.hiddenDefectsRemaining -= revealed;
+    return revealed;
+  }
+
+  spawnScheduledDefects() {
+    const intervalMilliseconds = BUG_HUNTER_CONFIG.defectRevealIntervalSeconds * 1000;
+    const dueCount = getDueDefectRevealCount(
+      this.elapsed,
+      this.nextDefectRevealAt,
+      this.hiddenDefectsRemaining,
+    );
+    if (dueCount > 0) {
+      this.revealHiddenDefects(dueCount);
+      this.nextDefectRevealAt += dueCount * intervalMilliseconds;
+    }
+    if (this.hiddenDefectsRemaining === 0) this.nextDefectRevealAt = Number.POSITIVE_INFINITY;
   }
 
   spawnNextSpecialObject() {
@@ -526,6 +551,7 @@ export default class BugHunterScene extends Phaser.Scene {
       return;
     }
     this.spawnScheduledSpecialObjects();
+    this.spawnScheduledDefects();
 
     this.freezeRemaining = Math.max(0, this.freezeRemaining - seconds);
     this.player.setAlpha(this.freezeRemaining > 0 ? 0.5 : 1);
@@ -606,8 +632,7 @@ export default class BugHunterScene extends Phaser.Scene {
   }
 
   checkCollisions() {
-    const collectRadius = BUG_HUNTER_CONFIG.player.catchRadius
-      + (this.elapsed < this.catchBoostEnds ? BUG_HUNTER_CONFIG.effects.catchRadiusBonus : 0);
+    const collectRadius = BUG_HUNTER_CONFIG.player.catchRadius;
     for (const defect of [...this.defects]) {
       if (this.touches(defect, collectRadius)) this.collectDefect(defect);
       if (this.gameOver) return;
@@ -666,6 +691,12 @@ export default class BugHunterScene extends Phaser.Scene {
 
   hitTool(tool) {
     this.removeEntity(tool, this.tools);
+    if (this.hiddenDefectsRemaining > 0 && rollToolReveal()) {
+      this.revealHiddenDefects(1);
+      this.showPopup(formatBugHunterMessage("toolReveal"), "good");
+      return;
+    }
+
     if (rollToolOutcome() === "good") {
       const caught = [...this.defects]
         .sort((first, second) =>
@@ -696,9 +727,9 @@ export default class BugHunterScene extends Phaser.Scene {
     this.removeEntity(person, this.people);
     const added = BUG_HUNTER_CONFIG.effects.personAddedDefects;
     this.totalDefects += added;
-    this.catchBoostEnds = this.elapsed + BUG_HUNTER_CONFIG.effects.catchBonusSeconds * 1000;
     for (let index = 0; index < added; index += 1) this.spawnDefect();
-    this.showPopup(formatBugHunterMessage("person", { count: added }), "neutral");
+    const revealed = this.revealHiddenDefects(BUG_HUNTER_CONFIG.effects.personRevealDefects);
+    this.showPopup(formatBugHunterMessage("person", { added, revealed }), "neutral");
   }
 
   removeEntity(item, collection) {
@@ -776,10 +807,6 @@ export default class BugHunterScene extends Phaser.Scene {
     this.timerHud
       .setText(`TIME  ${Math.ceil(this.timeLeft)}s`)
       .setColor(this.timeLeft <= 10 ? "#ff8068" : COLORS.cream);
-    const boostRemaining = Math.max(0, Math.ceil((this.catchBoostEnds - this.elapsed) / 1000));
-    this.boostHud
-      .setText(boostRemaining > 0 ? `TEAM BOOST  ${boostRemaining}s` : "")
-      .setVisible(boostRemaining > 0);
   }
 
   drawEndPanel(width, height) {

@@ -3,7 +3,7 @@ export const BUG_HUNTER_CONFIG = {
   initialSpecialObjects: 8,
   specialObjectIntervalSeconds: 10,
   counts: {
-    defects: 5,
+    defects: 10,
     insights: 8,
     serverErrors: 2,
     customerCases: 2,
@@ -12,6 +12,8 @@ export const BUG_HUNTER_CONFIG = {
     tools: 3,
     people: 2,
   },
+  initialVisibleDefects: 4,
+  defectRevealIntervalSeconds: 7,
   points: {
     defect: 100,
     insight: 200,
@@ -25,12 +27,12 @@ export const BUG_HUNTER_CONFIG = {
     freezeSeconds: 3,
     timePenaltySeconds: 8,
     toolGoodChance: 0.5,
+    toolRevealChance: 0.2,
     toolCatchCount: 2,
     regressionChance: 0.1,
     regressionAddedDefects: 2,
-    personAddedDefects: 2,
-    catchRadiusBonus: 42,
-    catchBonusSeconds: 10,
+    personAddedDefects: 1,
+    personRevealDefects: 3,
   },
   hazards: [
     { id: "serverError", countKey: "serverErrors", label: "TEST ENVIRONMENT DOWN", tag: "500" },
@@ -41,14 +43,15 @@ export const BUG_HUNTER_CONFIG = {
   messages: {
     defect: "DEFECT FOUND! +{points} PTS",
     defectRegression: "DEFECT FOUND! +{points} PTS\nREGRESSION! {count} NEW BUGS APPEARED.",
+    toolReveal: "TOOL REVEALED A HIDDEN BUG EARLY!",
     insight: "USEFUL INSIGHT! +{points} BONUS PTS",
     hazard: "{label}! FROZEN FOR {seconds} SECONDS.",
     toolGood: "GOOD TOOL USAGE! AUTO-CAUGHT {count} BUGS.",
     toolFreeze: "TOOL BACKFIRED! FROZEN FOR {seconds} SECONDS.",
     toolTime: "TOOL BACKFIRED! LOST {seconds} SECONDS.",
-    person: "TEAMMATE BOOST! CATCH RANGE UP; {count} MORE BUGS KNOWN.",
+    person: "TEAMMATE ADDED {added} BUG; REVEALED {revealed} HIDDEN BUGS.",
     win: "ALL DEFECTS FOUND! ROOM CLEARED.",
-    lose: "TIME'S UP! {count} DEFECTS LEFT.",
+    lose: "TIME'S UP! SHIPPING WITH {count} KNOWN DEFECTS.",
   },
 };
 
@@ -80,6 +83,18 @@ export function takeNextSpecialObject(spawnedCounts, random = Math.random) {
   return selection;
 }
 
+export function getDefectRevealCount(hiddenRemaining, requestedCount) {
+  return Math.max(0, Math.min(hiddenRemaining, requestedCount));
+}
+
+export function getDueDefectRevealCount(elapsedMilliseconds, nextRevealAt, hiddenRemaining) {
+  if (hiddenRemaining <= 0 || elapsedMilliseconds < nextRevealAt) return 0;
+
+  const intervalMilliseconds = BUG_HUNTER_CONFIG.defectRevealIntervalSeconds * 1000;
+  const intervalsElapsed = Math.floor((elapsedMilliseconds - nextRevealAt) / intervalMilliseconds) + 1;
+  return getDefectRevealCount(hiddenRemaining, intervalsElapsed);
+}
+
 export function formatBugHunterMessage(key, values = {}) {
   const template = BUG_HUNTER_CONFIG.messages[key];
   if (!template) throw new Error(`Unknown Bug Hunter message: ${key}`);
@@ -91,6 +106,10 @@ export function formatBugHunterMessage(key, values = {}) {
 
 export function rollToolOutcome(random = Math.random) {
   return random() < BUG_HUNTER_CONFIG.effects.toolGoodChance ? "good" : "bad";
+}
+
+export function rollToolReveal(random = Math.random) {
+  return random() < BUG_HUNTER_CONFIG.effects.toolRevealChance;
 }
 
 export function rollBadToolEffect(random = Math.random) {

@@ -12,7 +12,7 @@ npm run dev
 ## Games
 
 - **Terms of Agreement** deals six random terms and asks four definition questions per round.
-- **Bug Hunter** is a 60-second top-down game. Move with WASD, the arrow keys, or tap a destination. Five special objects appear at the start; another is added every 10 seconds. Collect defects and insights, avoid hazards, and watch out for tool and teammate effects.
+- **Bug Hunter** is a 60-second top-down game. Move with WASD, the arrow keys, or tap a destination. Ten base defects are in the round: four are visible at the start, then one hidden defect is revealed every seven seconds. Tools can reveal one early; bumping into a teammate adds one defect to the total and reveals up to three hidden defects. Special-object counts and spawn timing are configurable.
 
 Finding a defect has a 10% chance to trigger a regression that adds two more defects. Bug Hunter object counts, points, effects, and popup messages are configured in `src/games/bugHunterConfig.js`.
 
