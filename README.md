@@ -16,10 +16,12 @@ npm run dev
 
 Finding a defect has a 10% chance to trigger a regression that adds two more defects. Bug Hunter object counts, points, effects, and popup messages are configured in `src/games/bugHunterConfig.js`.
 
-## Build for deployment
+## Deployment
 
-```sh
-npm run build
-```
+The GitHub Actions workflow builds and deploys the site over FTPS when changes are pushed to `main`. You can also run it manually from the Actions tab. It runs the tests before deploying the contents of `dist/` to `/public_html/testingvibes/`.
 
-Deploy the contents of `dist/` at the site root or under a subdirectory.
+Add these repository Actions secrets before the first deployment:
+
+- `FTP_SERVER`: `activities.r-adams.co.uk`
+- `FTP_USERNAME`: your FTP account username
+- `FTP_PASSWORD`: your FTP account password
