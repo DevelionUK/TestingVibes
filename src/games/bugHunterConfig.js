@@ -41,8 +41,8 @@ export const BUG_HUNTER_CONFIG = {
     { id: "brokenPipeline", countKey: "brokenPipelines", label: "BROKEN PIPELINE", tag: "PIPELINE" },
   ],
   messages: {
-    defect: "DEFECT FOUND! +{points} PTS",
-    defectRegression: "DEFECT FOUND! +{points} PTS\nREGRESSION! {count} NEW BUGS APPEARED.",
+    defect: "DEFECT FIXED! +{points} PTS",
+    defectRegression: "DEFECT FIXED! +{points} PTS\nREGRESSION! {count} NEW BUGS APPEARED.",
     toolReveal: "TOOL REVEALED A HIDDEN BUG EARLY!",
     insight: "USEFUL INSIGHT! +{points} BONUS PTS",
     hazard: "{label}! FROZEN FOR {seconds} SECONDS.",
@@ -50,7 +50,7 @@ export const BUG_HUNTER_CONFIG = {
     toolFreeze: "TOOL BACKFIRED! FROZEN FOR {seconds} SECONDS.",
     toolTime: "TOOL BACKFIRED! LOST {seconds} SECONDS.",
     person: "TEAMMATE ADDED {added} BUG; REVEALED {revealed} HIDDEN BUGS.",
-    win: "ALL DEFECTS FOUND! ROOM CLEARED.",
+    win: "ALL DEFECTS ZAPPED! LET'S SHIP IT!.",
     lose: "TIME'S UP! SHIPPING WITH {count} KNOWN DEFECTS.",
   },
 };
