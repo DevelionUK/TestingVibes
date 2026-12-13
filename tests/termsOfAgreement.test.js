@@ -27,9 +27,31 @@ test("the full requested term list is available and a new draw can differ", () =
     "Verification Testing",
     "Tech Debt",
     "Observability",
+    "Testability",
+    "A/B Testing",
+    "Use Case",
+    "Ad Hoc Testing",
+    "Agiule Testing",
+    "Behaviour Driven Development",
+    "Exploit",
+    "Vulnerability",
+    "Authorization",
+    "Authentication",
+    "Load Testing",
+    "Localization Testing",
+    "Operational Acceptance Testing",
+    "System Integration Testing",
+    "Unit Testing",
+    "Usability",
+    "Penetration Testing",
+    "Automated Test",
+    "Test Automation",
+    "Maturity Model",
+    "Risk",
   ]);
-  assert.equal(TERMINOLOGY.length, 12);
-  assert.equal(new Set(TERMINOLOGY.map((term) => term.id)).size, 12);
+  assert.equal(TERMINOLOGY.length, 33);
+  assert.equal(new Set(TERMINOLOGY.map((term) => term.id)).size, 33);
+  assert.ok(TERMINOLOGY.every((term) => term.definition && term.source));
 
   const firstHand = createGameRound(() => 0).hand.map((term) => term.id).sort();
   const secondHand = createGameRound(() => 0.999999).hand.map((term) => term.id).sort();

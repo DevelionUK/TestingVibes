@@ -26,7 +26,7 @@ test("regressions occur on a 10% roll and report both the score and added bugs",
   assert.equal(rollRegression(() => 0.1), false);
   assert.equal(
     formatBugHunterMessage("defectRegression", { points: 100, count: 2 }),
-    "DEFECT FOUND! +100 PTS\nREGRESSION! 2 NEW BUGS APPEARED.",
+    "DEFECT FIXED! +100 PTS\nREGRESSION! 2 NEW BUGS APPEARED.",
   );
 });
 
