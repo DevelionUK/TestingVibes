@@ -4,6 +4,7 @@ import LoadingScene from "./scenes/LoadingScene.js";
 import MainMenuScene from "./scenes/MainMenuScene.js";
 import TermsOfAgreementScene from "./scenes/TermsOfAgreementScene.js";
 import BugHunterScene from "./scenes/BugHunterScene.js";
+import ManyTypesOfTestingScene from "./scenes/ManyTypesOfTestingScene.js";
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -17,5 +18,5 @@ new Phaser.Game({
     antialias: true,
     roundPixels: true,
   },
-  scene: [LoadingScene, MainMenuScene, TermsOfAgreementScene, BugHunterScene],
+  scene: [LoadingScene, MainMenuScene, TermsOfAgreementScene, BugHunterScene, ManyTypesOfTestingScene],
 });

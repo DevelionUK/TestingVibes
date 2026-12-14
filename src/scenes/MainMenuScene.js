@@ -21,6 +21,7 @@ export default class MainMenuScene extends Phaser.Scene {
     this.menuButtons = [
       this.createMenuButton("PLAY TERMS OF AGREEMENT", "TermsOfAgreement"),
       this.createMenuButton("PLAY BUG HUNTER", "BugHunter"),
+      this.createMenuButton("PLAY THE MANY TYPES OF TESTING", "ManyTypesOfTesting"),
     ];
 
     this.scale.on("resize", this.layout, this);
@@ -158,10 +159,14 @@ export default class MainMenuScene extends Phaser.Scene {
     this.drawFrame(margin, width, height);
     this.drawBrandMark(margin + 1, 42);
     const buttonWidth = Math.min(352, width - margin * 2);
-    const firstButtonY = centerY + shortSide * 0.25;
+    const buttonStep = 48;
+    const firstButtonY = Math.min(
+      centerY + shortSide * 0.25,
+      height - margin - 42 - buttonStep * (this.menuButtons.length - 1),
+    );
     this.menuButtons.forEach((button, index) => {
       button.x = centerX;
-      button.y = firstButtonY + index * 54;
+      button.y = firstButtonY + index * buttonStep;
       button.width = buttonWidth;
       this.drawMenuButton(button);
     });

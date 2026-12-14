@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createGameRound, TERMINOLOGY } from "../src/games/termsOfAgreement.js";
 
-test("a round deals six unique terms and asks four distinct questions from that hand", () => {
+test("a round deals twelve unique terms and asks six distinct questions from that hand", () => {
   const { hand, questions } = createGameRound(() => 0.37);
   const handIds = new Set(hand.map((term) => term.id));
 
-  assert.equal(hand.length, 6);
-  assert.equal(handIds.size, 6);
-  assert.equal(questions.length, 4);
-  assert.equal(new Set(questions.map((term) => term.id)).size, 4);
+  assert.equal(hand.length, 12);
+  assert.equal(handIds.size, 12);
+  assert.equal(questions.length, 6);
+  assert.equal(new Set(questions.map((term) => term.id)).size, 6);
   assert.ok(questions.every((term) => handIds.has(term.id)));
 });
 
@@ -31,7 +31,7 @@ test("the full requested term list is available and a new draw can differ", () =
     "A/B Testing",
     "Use Case",
     "Ad Hoc Testing",
-    "Agiule Testing",
+    "Agile Testing",
     "Behaviour Driven Development",
     "Exploit",
     "Vulnerability",
