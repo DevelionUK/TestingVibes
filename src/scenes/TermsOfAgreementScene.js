@@ -292,7 +292,7 @@ export default class TermsOfAgreementScene extends Phaser.Scene {
       fontStyle: "bold",
       color: COLORS.cream,
     }, 0.5);
-    this.addText(centerX, centerY + 18, `${this.score} / 4`, {
+    this.addText(centerX, centerY + 18, `${this.score} / 6`, {
       fontSize: `${Math.min(74, Math.max(56, width * 0.14))}px`,
       fontStyle: "bold",
       color: "#c9f36a",
