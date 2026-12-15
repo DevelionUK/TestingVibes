@@ -2,12 +2,14 @@ import Phaser from "phaser";
 import {
   BUG_HUNTER_CONFIG,
   formatBugHunterMessage,
+  getDefectPoints,
   getDefectRevealCount,
   getDueDefectRevealCount,
   rollBadToolEffect,
   rollRegression,
   rollToolReveal,
   rollToolOutcome,
+  shouldStartFinalFrenzy,
   takeNextSpecialObject,
 } from "../games/bugHunterConfig.js";
 
@@ -28,6 +30,7 @@ export default class BugHunterScene extends Phaser.Scene {
   create() {
     this.elapsed = 0;
     this.timeLeft = BUG_HUNTER_CONFIG.durationSeconds;
+    this.frenzyStarted = false;
     this.score = 0;
     this.defectsCollected = 0;
     this.totalDefects = BUG_HUNTER_CONFIG.counts.defects;
@@ -546,6 +549,7 @@ export default class BugHunterScene extends Phaser.Scene {
     const seconds = delta / 1000;
     this.elapsed += delta;
     this.timeLeft = Math.max(0, this.timeLeft - seconds);
+    if (shouldStartFinalFrenzy(this.timeLeft, this.frenzyStarted)) this.startFinalFrenzy();
     if (this.timeLeft <= 0) {
       this.finishGame(false);
       return;
@@ -573,6 +577,23 @@ export default class BugHunterScene extends Phaser.Scene {
       }
       this.nextSpecialSpawnAt += intervalMilliseconds;
     }
+  }
+
+  startFinalFrenzy() {
+    this.frenzyStarted = true;
+    const { addedDefects, scoreMultiplier } = BUG_HUNTER_CONFIG.finalFrenzy;
+    this.totalDefects += addedDefects;
+    for (let index = 0; index < addedDefects; index += 1) this.spawnDefect();
+    this.showPopup(formatBugHunterMessage("finalFrenzy", {
+      count: addedDefects,
+      multiplier: scoreMultiplier,
+    }), "good");
+
+    const status = document.querySelector("#screen-reader-status");
+    if (status) {
+      status.textContent = `Final frenzy! ${addedDefects} new bugs appeared. Bug points are now multiplied by ${scoreMultiplier}.`;
+    }
+    this.updateHud();
   }
 
   updatePeople(delta) {
@@ -659,17 +680,18 @@ export default class BugHunterScene extends Phaser.Scene {
   collectDefect(defect) {
     this.removeEntity(defect, this.defects);
     this.defectsCollected += 1;
-    this.score += BUG_HUNTER_CONFIG.points.defect;
+    const points = getDefectPoints(BUG_HUNTER_CONFIG.points.defect, this.frenzyStarted);
+    this.score += points;
     if (rollRegression()) {
       const added = BUG_HUNTER_CONFIG.effects.regressionAddedDefects;
       this.totalDefects += added;
       for (let index = 0; index < added; index += 1) this.spawnDefect();
       this.showPopup(formatBugHunterMessage("defectRegression", {
-        points: BUG_HUNTER_CONFIG.points.defect,
+        points,
         count: added,
       }), "bad");
     } else {
-      this.showPopup(formatBugHunterMessage("defect", { points: BUG_HUNTER_CONFIG.points.defect }), "good");
+      this.showPopup(formatBugHunterMessage("defect", { points }), "good");
     }
     if (this.defectsCollected >= this.totalDefects) this.finishGame(true);
   }
@@ -804,9 +826,12 @@ export default class BugHunterScene extends Phaser.Scene {
   updateHud() {
     this.defectHud.setText(`DEFECTS  ${this.defectsCollected} / ${this.totalDefects}`);
     this.scoreHud.setText(`SCORE  ${this.score}`);
+    this.header
+      .setText(this.frenzyStarted ? "FINAL FRENZY!" : "BUG HUNTER")
+      .setColor(this.frenzyStarted ? "#ff8068" : COLORS.cream);
     this.timerHud
       .setText(`TIME  ${Math.ceil(this.timeLeft)}s`)
-      .setColor(this.timeLeft <= 10 ? "#ff8068" : COLORS.cream);
+      .setColor(this.frenzyStarted ? "#ff8068" : COLORS.cream);
   }
 
   drawEndPanel(width, height) {
