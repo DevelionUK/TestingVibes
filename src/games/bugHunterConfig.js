@@ -1,5 +1,10 @@
 export const BUG_HUNTER_CONFIG = {
   durationSeconds: 60,
+  finalFrenzy: {
+    triggerSeconds: 10,
+    addedDefects: 3,
+    scoreMultiplier: 2,
+  },
   initialSpecialObjects: 8,
   specialObjectIntervalSeconds: 8,
   counts: {
@@ -50,6 +55,7 @@ export const BUG_HUNTER_CONFIG = {
     toolFreeze: "TOOL BACKFIRED! FROZEN FOR {seconds} SECONDS.",
     toolTime: "TOOL BACKFIRED! LOST {seconds} SECONDS.",
     person: "TEAMMATE ADDED {added} BUG; REVEALED {revealed} HIDDEN BUGS.",
+    finalFrenzy: "FINAL FRENZY! {count} NEW BUGS! BUG POINTS x{multiplier}.",
     win: "ALL DEFECTS ZAPPED! LET'S SHIP IT!.",
     lose: "TIME'S UP! SHIPPING WITH {count} KNOWN DEFECTS.",
   },
@@ -93,6 +99,16 @@ export function getDueDefectRevealCount(elapsedMilliseconds, nextRevealAt, hidde
   const intervalMilliseconds = BUG_HUNTER_CONFIG.defectRevealIntervalSeconds * 1000;
   const intervalsElapsed = Math.floor((elapsedMilliseconds - nextRevealAt) / intervalMilliseconds) + 1;
   return getDefectRevealCount(hiddenRemaining, intervalsElapsed);
+}
+
+export function shouldStartFinalFrenzy(timeLeft, frenzyStarted) {
+  return !frenzyStarted && timeLeft > 0 && timeLeft <= BUG_HUNTER_CONFIG.finalFrenzy.triggerSeconds;
+}
+
+export function getDefectPoints(basePoints, finalFrenzyActive) {
+  return finalFrenzyActive
+    ? basePoints * BUG_HUNTER_CONFIG.finalFrenzy.scoreMultiplier
+    : basePoints;
 }
 
 export function formatBugHunterMessage(key, values = {}) {

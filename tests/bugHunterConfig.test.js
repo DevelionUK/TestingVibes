@@ -3,14 +3,27 @@ import test from "node:test";
 import {
   BUG_HUNTER_CONFIG,
   formatBugHunterMessage,
+  getDefectPoints,
   getDefectRevealCount,
   getDueDefectRevealCount,
   rollBadToolEffect,
   rollRegression,
   rollToolReveal,
   rollToolOutcome,
+  shouldStartFinalFrenzy,
   takeNextSpecialObject,
 } from "../src/games/bugHunterConfig.js";
+
+test("final frenzy starts once at the configured countdown and doubles bug points", () => {
+  const { triggerSeconds } = BUG_HUNTER_CONFIG.finalFrenzy;
+
+  assert.equal(shouldStartFinalFrenzy(triggerSeconds + 0.1, false), false);
+  assert.equal(shouldStartFinalFrenzy(triggerSeconds, false), true);
+  assert.equal(shouldStartFinalFrenzy(triggerSeconds - 1, true), false);
+  assert.equal(shouldStartFinalFrenzy(0, false), false);
+  assert.equal(getDefectPoints(BUG_HUNTER_CONFIG.points.defect, false), 100);
+  assert.equal(getDefectPoints(BUG_HUNTER_CONFIG.points.defect, true), 200);
+});
 
 test("tool outcomes use an even good/bad split and bad rolls choose a penalty", () => {
   assert.equal(rollToolOutcome(() => 0.49), "good");
